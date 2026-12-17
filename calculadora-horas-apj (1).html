@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de horas do APJ</title>
+<meta name="claude:search" content="Calculadora que distribui as horas do estágio profissional de psicologia (APJ) por semana, separadas por semestre e por mês, prontas a registar na plataforma de estágios. Introduz-se a data de início e as horas semanais, e marcam-se ausências num calendário de seleção de datas; a página desconta fins de semana, feriados e ausências e divide as horas em presenciais e não presenciais. Página limpa a branco, preto e laranja, com somatório por semestre e verificação das regras de assiduidade.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d0d);--pan:light-dark(#fff,#171717);--fld:light-dark(#f6f6f6,#222);--ink:light-dark(#111,#fff);--mute:light-dark(#5f5f5f,#a8a8a8);--org:#ff6b1a;--acc:light-dark(#c2410c,#ff8a4c);--line:light-dark(#e3e3e3,#333);--ok:light-dark(#111,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute);font-weight:400}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:22px}
+@media(max-width:600px){.wrap{padding:0 14px}.panel{padding:16px}}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.wrap{padding-top:72px;padding-bottom:28px}
+.meta{margin:14px 0 0!important;font-size:14px;color:var(--mute);line-height:1.6}
+.meta a{color:var(--ink);text-decoration-color:var(--org);text-underline-offset:3px}
+.meta span{white-space:nowrap}
+header h1{font-size:clamp(30px,6vw,48px);letter-spacing:-.01em}
+header h1 b{color:var(--org)}
+header p{max-width:62ch;margin:12px 0 0}
+@media(max-width:600px){header.wrap{padding-top:48px;padding-bottom:20px}header p{font-size:15px}.meta{font-size:13px!important}}
+</style>
+<header class="wrap">
+  <h1>Horas do APJ <b>por semana</b></h1>
+  <p class="meta"><span>Uma ferramenta PsiHubPT</span> · <a href="https://psihubpt.org">psihubpt.org</a> · <a href="https://instagram.com/psihubpt">instagram.com/psihubpt</a><br>
+    <span>data_criacao: 16-12-2026</span> · <span>versao: 1.4.3</span> · <span>dúvidas e sugestões: <a href="mailto:psihubpt@gmail.com">psihubpt@gmail.com</a></span></p>
+  <p>Indica a data de início, as horas semanais do projeto de estágio e as ausências. A página distribui as horas pelas semanas tal como aparecem na plataforma de estágios da OPP, separadas por semestre e por mês, e verifica se as regras ficam cumpridas 1 mês antes do fim.</p>
+</header>
+
+<style>
+#dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 20px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.f input:not([type=checkbox]),.f select{display:block;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--fld);-webkit-appearance:none;appearance:none}
+.f select{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.f input::-webkit-date-and-time-value{text-align:left}
+.f input:focus,.f select:focus{border-color:var(--org)}
+.f small{display:block;color:var(--mute);font-size:13px;margin-top:5px;line-height:1.4}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--org)}
+.f input:disabled{opacity:1;color:var(--ink);background:transparent;border-style:dashed;-webkit-text-fill-color:var(--ink)}
+.btn{min-height:48px;padding:10px 18px;border-radius:6px;border:1px solid var(--ink);background:transparent;cursor:pointer;font-weight:500}
+.btn.pri{background:var(--org);border-color:var(--org);color:#111;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+#lista{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}
+#lista:empty{display:none}
+.chip{min-height:40px;padding:6px 14px;border:1px solid var(--org);border-radius:20px;background:transparent;cursor:pointer;font-size:15px}
+.aus{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}
+.aus>p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.aus>p b{color:var(--ink)}
+.cnav{display:flex;justify-content:space-between;margin-bottom:-36px}
+.cnav button{width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:var(--fld);cursor:pointer;font-size:22px;line-height:1;position:relative;z-index:1}
+.cnav button:disabled{opacity:.3;cursor:default}
+#cal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.mt{margin:0;height:44px;line-height:44px;font-weight:700;text-align:center}
+.wk,.dg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wk span{font-size:12px;color:var(--mute);padding:4px 0}
+.dg button{height:44px;border:0;margin:1px 0;background:none;cursor:pointer;font-size:15px;padding:0;font-variant-numeric:tabular-nums}
+.dg .we{color:var(--mute)}
+.dg .fer{color:var(--acc);font-weight:700}
+.dg .au{background:var(--fld);text-decoration:line-through;color:var(--mute)}
+.dg .in{background:color-mix(in srgb,var(--org) 25%,transparent);text-decoration:none;color:var(--ink)}
+.dg .sa,.dg .sb{background:var(--org);color:#111;font-weight:700;border-radius:6px;text-decoration:none}
+.dg .out{color:var(--line);cursor:default}
+.dg button:not(:disabled):hover{box-shadow:inset 0 0 0 2px var(--org);border-radius:6px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cact{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+#sel{flex:1 1 100%;margin:0;font-weight:500}
+.cact .f{flex:1 1 200px;max-width:280px}
+#lista{margin-top:12px}
+@media(max-width:600px){#dados{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 12px}#dados>.f:nth-child(n+3),.chkf{grid-column:1/-1}.acoes .btn{width:100%}.f input,.f select{padding:10px}#cal{grid-template-columns:minmax(0,1fr)}.m2{display:none}.cact .f{max-width:none;flex-basis:100%}.cact .btn{flex:1 1 100%}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.acoes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:16px}
+.acoes span{font-size:14px;color:var(--mute);flex:1 1 260px}
+</style>
+<main class="wrap">
+<form id="dados" class="panel" autocomplete="off">
+  <div class="f"><label for="ini">Início do estágio</label><input type="date" id="ini" value="2026-03-10"></div>
+  <div class="f"><label for="fim">Fim do estágio</label><input type="date" id="fim" value="2027-03-10" disabled>
+    <small>Sempre 1 ano após o início.</small></div>
+  <div class="f"><label for="hs">Horas semanais do projeto</label>
+    <select id="hs"><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option></select></div>
+  <div class="f"><label for="sem">Último dia do 1.º semestre</label><input type="date" id="sem" value="2026-09-09">
+    <small>Calculado a partir do início (6 meses). Podes alterar.</small></div>
+  <div class="f"><label for="pp">Média de horas presenciais</label>
+    <select id="pp"><option value="75">75%</option><option value="80" selected>80%</option><option value="85">85%</option><option value="90">90%</option></select>
+    <small>Varia de semana para semana, nunca abaixo de 2/3.</small></div>
+  <div class="f"><label for="reg">Região</label>
+    <select id="reg"><option value="C">Continente</option><option value="A">Açores</option><option value="M">Madeira</option></select>
+    <small>Acrescenta os feriados regionais.</small></div>
+  <div class="f chkf"><label class="chk"><input type="checkbox" id="carn"> Contar o Carnaval como feriado</label>
+    <small>O Carnaval não é feriado obrigatório.</small></div>
+  <div class="aus">
+    <label>Ausências</label>
+    <p>Férias, doença, faltas ou feriado municipal. <b>Toca no primeiro e no último dia</b> e depois em "Adicionar ausência". Para um só dia, toca nele uma vez.</p>
+    <div class="cnav"><button type="button" id="prev" aria-label="Mês anterior">‹</button><button type="button" id="next" aria-label="Mês seguinte">›</button></div>
+    <div id="cal"></div>
+    <div class="leg"><span><i style="background:var(--org)"></i>Selecionado</span><span><i style="background:var(--fld);border:1px solid var(--line)"></i>Ausência registada</span><span><i style="background:var(--acc)"></i>Feriado</span></div>
+    <div class="cact">
+      <p id="sel">Nenhum dia selecionado.</p>
+      <div class="f"><label for="mot">Motivo</label>
+        <select id="mot"><option>Férias</option><option>Doença</option><option>Feriado municipal</option><option>Outra ausência</option></select></div>
+      <button type="button" class="btn pri" id="add" disabled>Adicionar ausência</button>
+      <button type="button" class="btn" id="limpa">Limpar seleção</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+  <div class="acoes">
+    <button type="button" class="btn pri" id="nova">Gerar outra distribuição</button>
+    <span>Muda a divisão entre presenciais e não presenciais, mantendo os totais de cada semana.</span>
+  </div>
+</form>
+
+<style>
+#resumo{margin:36px 0 8px}
+#resumo h2{font-size:28px;margin-bottom:12px}
+#resumo td:first-child{font-weight:500}
+#resumo td small{color:var(--mute);font-weight:400}
+#resumo small span{white-space:nowrap}
+#resumo tr.tot td{background:#111;color:#fff;font-size:18px;padding-block:14px}
+#resumo tr.tot td:last-child{color:var(--org);font-size:22px}
+#resumo tr.lim td{background:color-mix(in srgb,var(--org) 16%,var(--pan));font-weight:700;padding-block:14px}
+#resumo tr.lim td:first-child{box-shadow:inset 4px 0 0 var(--org)}
+#resumo tr.lim td span{white-space:nowrap}
+#resumo tr.lim small{color:var(--ink);font-weight:400}
+.dica{margin:10px 0 0;font-size:14px;color:var(--mute)}
+td small.lim{color:var(--ink);font-weight:700}
+#resumo tr.ref td{background:var(--pan);color:var(--mute);font-size:13px;font-weight:400;white-space:nowrap}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.checks li{padding-left:24px;position:relative;font-size:15px}
+.checks li::before{content:"";position:absolute;left:2px;top:.4em;width:12px;height:12px;border-radius:50%;background:var(--ok)}
+.checks li.ko{color:var(--acc);font-weight:700}
+.checks li.ko::before{background:var(--org)}
+.err{background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--org);padding:14px 18px;border-radius:6px}
+@media(max-width:600px){#resumo h2{font-size:24px}#resumo tr.tot td{font-size:16px}#resumo tr.tot td:last-child{font-size:19px}}
+</style>
+<section id="resumo" aria-live="polite"></section>
+
+<style>
+#tabelas h2{font-size:28px;margin:44px 0 6px;padding-bottom:10px;border-bottom:3px solid var(--org)}
+.mes{margin-top:22px}
+.mes h3{font-size:19px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.mes h3 span{font-size:14px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--pan);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums}
+tfoot td{background:var(--fld)}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:13px;font-weight:500;color:var(--mute);vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+td:first-child span{white-space:nowrap}
+td small{display:block;white-space:normal;color:var(--acc);font-size:13px}
+tr.zero td{color:var(--mute)}
+tfoot td{font-weight:700;border-bottom:0}
+td:last-child{font-weight:700}
+@media(max-width:600px){table{font-size:15px}th,td{padding:10px 8px}th{font-size:12px}td:first-child span{display:block}.mes h3{font-size:18px}#tabelas h2{font-size:24px;margin-top:36px}}
+</style>
+<section id="tabelas"></section>
+</main>
+
+<style>
+footer.wrap{margin-top:56px;padding-bottom:48px;font-size:14px;color:var(--mute)}
+footer>p{margin:0 0 8px;max-width:75ch}
+footer a{color:inherit}
+.apoio{background:#111;color:#fff;border-radius:8px;padding:32px;margin-bottom:32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 40px;align-items:end}
+.apoio h2{font-size:clamp(26px,4vw,34px);margin-bottom:12px}
+.apoio h2 b{color:var(--org)}
+.apoio p{margin:0 0 14px;color:#d6d6d6;font-size:16px;max-width:60ch}
+.apoio a{color:#fff;font-weight:500}
+.apoio .nov{color:var(--org);text-decoration:none}
+.don p{margin-bottom:10px;color:#fff;font-weight:700}
+.don .rec{font-weight:400;color:#d6d6d6;font-size:15px;margin-bottom:6px}
+.don .rec b{color:var(--org);font-size:18px}
+.apoio .rev{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:14px;border-radius:6px;background:var(--org);color:#111;font-size:17px;font-weight:700;text-decoration:none}
+.apoio .rev:hover{background:#fff}
+.mbw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px;font-size:15px;color:#d6d6d6}
+.mbw b{color:#fff;font-size:17px;letter-spacing:.02em}
+.mbw button{min-height:40px;padding:6px 14px;border:1px solid #666;border-radius:6px;background:transparent;color:#fff;cursor:pointer;font-size:14px}
+@media(max-width:700px){.apoio{grid-template-columns:minmax(0,1fr);padding:22px}}
+.notas{border-top:1px solid var(--line);padding-top:22px}
+.notas p{margin:0 0 8px;max-width:75ch}
+</style>
+<footer class="wrap">
+  <section class="apoio">
+    <div>
+      <h2>Esta calculadora foi útil? <b>Apoia o projeto.</b></h2>
+      <p>O PsiHubPT é uma plataforma gratuita e uma comunidade em crescimento que reúne recursos, formações e oportunidades para profissionais e estudantes de psicologia em Portugal. Cada contributo ajuda a mantê-lo gratuito para todas as pessoas.</p>
+      <a class="nov" href="https://preview.mailerlite.io/forms/2286677/185478928893215966/share">Recebe as novidades no teu email →</a>
+    </div>
+    <div class="don">
+      <p>Ajuda a manter o PsiHubPT gratuito</p>
+      <p class="rec">O valor recomendado é <b>7 €</b>, mas podes contribuir com o que quiseres, por MB WAY ou Revolut (Carlota Rocha e Cunha).</p>
+      <div class="mbw">MB WAY <b>913 197 906</b> <button type="button" id="cmb">Copiar número</button></div>
+      <a class="rev" href="https://revolut.me/crcunha/pocket/EMjkiG3hSl">Contribuir pela Revolut →</a>
+    </div>
+  </section>
+  <div class="notas">
+  <p>Cálculo de referência segundo o Regulamento de Estágios da OPP: mínimo de 1600 horas, pelo menos dois terços em regime presencial e máximo de 40 horas por semana. Os registos na plataforma devem corresponder às horas efetivamente realizadas; ajusta os valores sempre que necessário.</p>
+  <p>As 108 horas da Formação Inicial Psicólogo Júnior contam como horas não presenciais e a OPP soma-as ao registo. Por isso entram desde o início no total e na proporção presencial, mas não nas semanas.</p>
+  <p>Como o relatório final é muitas vezes submetido antes de terminar o estágio, o último mês pode não chegar a ser registado. Por isso a página verifica as regras até exatamente 1 mês antes da data de fim.</p>
+  <p>Cada dia útil vale um quinto das horas semanais, arredondado a horas inteiras. Os feriados nacionais são calculados para qualquer ano; os feriados municipais marcam-se no calendário de ausências.</p>
+  </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const KEY='apj-horas-v1',FIPJ=108;
+const st={extra:[],v:0},cal={m:null,a:null,b:null};
+const dm=k=>k.slice(8)+'/'+k.slice(5,7);
+const fmt=k=>k.split('-').reverse().join('/');
+
+function fimAuto(s){const y=s.getFullYear()+1,last=new Date(y,s.getMonth()+1,0).getDate();return new Date(y,s.getMonth(),Math.min(s.getDate(),last))}
+function limAuto(f){const m=f.getMonth()-1,last=new Date(f.getFullYear(),m+1,0).getDate();return new Date(f.getFullYear(),m,Math.min(f.getDate(),last))}
+function semAuto(s){const m=s.getMonth()+6,last=new Date(s.getFullYear(),m+1,0).getDate();return add(new Date(s.getFullYear(),m,Math.min(s.getDate(),last)),-1)}
+
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),x=h+l-7*m+114;return new Date(y,Math.floor(x/31)-1,x%31+1)}
+
+function feriados(y,reg,carn){
+  const p=pascoa(y),f={},s=(m,d,n)=>f[iso(new Date(y,m-1,d))]=n,r=(o,n)=>f[iso(add(p,o))]=n;
+  s(1,1,'Ano Novo');r(-2,'Sexta-feira Santa');r(0,'Páscoa');s(4,25,'Dia da Liberdade');s(5,1,'Dia do Trabalhador');
+  r(60,'Corpo de Deus');s(6,10,'Dia de Portugal');s(8,15,'Assunção de Nossa Senhora');s(10,5,'Implantação da República');
+  s(11,1,'Todos os Santos');s(12,1,'Restauração da Independência');s(12,8,'Imaculada Conceição');s(12,25,'Natal');
+  if(carn)r(-47,'Carnaval');
+  if(reg==='A')r(50,'Dia dos Açores');
+  if(reg==='M'){s(7,1,'Dia da Madeira');s(12,26,'Primeira Oitava')}
+  return f;
+}
+
+function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h+=0x6D2B79F5;let t=h;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+function erro(t){$('resumo').innerHTML='<p class="err">'+t+'</p>';$('tabelas').innerHTML=''}
+
+function ferMap(){
+  const ini=parse($('ini').value),fim=parse($('fim').value),f={};
+  if(!ini||!fim)return f;
+  for(let y=ini.getFullYear();y<=fim.getFullYear();y++)Object.assign(f,feriados(y,$('reg').value,$('carn').checked));
+  return f;
+}
+function ausMap(){
+  const m={};
+  for(const r of st.extra)for(let d=parse(r.de),b=parse(r.a);d<=b;d=add(d,1))m[iso(d)]=r.m;
+  return m;
+}
+
+function calc(){
+  const ini=parse($('ini').value),fim=parse($('fim').value),sem=parse($('sem').value);
+  const H=+$('hs').value,pp=+$('pp').value/100;
+  if(!ini||!sem)return erro('Preenche a data de início e o último dia do 1.º semestre.');
+  if(sem<ini||sem>=fim)return erro('O último dia do 1.º semestre tem de ficar entre o início e o fim do estágio.');
+  const s2=iso(add(sem,1)),fer=ferMap(),aus=ausMap(),lim=iso(limAuto(fim));
+  const rand=rng([iso(ini),iso(sem),H,pp,$('reg').value,$('carn').checked,JSON.stringify(st.extra),st.v].join('|'));
+  const segs=[];let g=null;
+  for(let d=new Date(ini);d<=fim;d=add(d,1)){
+    const k=iso(d),wd=d.getDay();
+    if(!g||wd===1||d.getDate()===1||k===s2){g={de:k,a:k,sem:k>=s2?2:1,mes:k.slice(0,7),dias:0,dc:0,fer:[],aus:{},seg:iso(add(d,-((wd+6)%7)))};segs.push(g)}
+    g.a=k;
+    if(k===lim)g.lim=1;
+    if(wd>0&&wd<6){
+      if(fer[k])g.fer.push(dm(k)+' '+fer[k]);
+      else if(aus[k])g.aus[aus[k]]=(g.aus[aus[k]]||0)+1;
+      else{g.dias++;if(k<=lim)g.dc++}
+    }
+  }
+  for(const s of segs){
+    const t=Math.min(40,Math.round(s.dias*H/5));
+    let p=Math.round(t*(pp+(rand()*2-1)*0.1));
+    p=Math.min(t,Math.max(p,Math.ceil(t*2/3-1e-9)));
+    s.t=t;s.p=p;s.n=t-p;
+    const f=s.dias?s.dc/s.dias:0;s.tc=Math.round(t*f);s.pc=Math.min(s.tc,Math.round(p*f));
+    s.notas=[...s.fer,...Object.entries(s.aus).map(([m,n])=>m+': '+n+(n>1?' dias':' dia'))];
+  }
+  render(segs,ini,fim,sem,s2,lim);
+}
+
+function render(segs,ini,fim,sem,s2,lim){
+  const tot=a=>a.reduce((o,g)=>(o.t+=g.t,o.p+=g.p,o.n+=g.n,o),{t:0,p:0,n:0});
+  const pct=o=>o.t?Math.round(o.p/o.t*100):0;
+  const S=[1,2].map(s=>segs.filter(g=>g.sem===s)),all=tot(segs),sw={};
+  segs.forEach(g=>sw[g.seg]=(sw[g.seg]||0)+g.t);
+  const maxW=Math.max(0,...Object.values(sw));
+  const fin={p:all.p,n:all.n+FIPJ,t:all.t+FIPJ};
+  const cp=segs.reduce((a,g)=>a+g.pc,0),ct=segs.reduce((a,g)=>a+g.tc,0);
+  const cut={p:cp,n:ct-cp+FIPJ,t:ct+FIPJ};
+  const per=(a,b)=>`<small><span>${a}</span> <span>a ${b}</span></small>`;
+  const row=(nome,sub,o,c='')=>`<tr${c}><td>${nome}${sub}</td><td>${o.p}</td><td>${o.n}</td><td>${o.t}</td></tr>`;
+  const okT=cut.t>=1600,okP=cut.p*3>=cut.t*2;
+  const checks=[
+    [okT,`Até ${lim}: ${cut.t} horas, com a formação (mínimo 1600)`+(okT?'':`. Faltam ${1600-cut.t} horas: aumenta as horas semanais ou revê as ausências.`)],
+    [okP,`Até ${lim}: ${pct(cut)}% presenciais e ${100-pct(cut)}% não presenciais (mínimo 2/3 e máximo 1/3)`+(okP?'':'. Escolhe uma média presencial mais alta.')],
+    [maxW<=40,`No máximo ${maxW} horas numa semana (limite 40)`]];
+  $('resumo').innerHTML=`<h2>Somatório</h2><table><thead><tr><th></th><th>Presenciais</th><th>Não presenciais</th><th>Total</th></tr></thead>
+    <tbody>${row('Formação OPP','<small>Contada desde o início</small>',{p:0,n:FIPJ,t:FIPJ})}${row('1.º semestre',per(iso(ini),iso(sem)),tot(S[0]))}${row('2.º semestre',per(s2,iso(fim)),tot(S[1]))}</tbody>
+    <tfoot><tr class="tot"><td>Total do estágio</td><td>${fin.p}</td><td>${fin.n}</td><td>${fin.t}</td></tr>
+    ${row('Até <span>'+lim+'</span>','<small>1 mês antes do fim, com a formação</small>',cut,' class="lim"')}
+    <tr class="ref"><td>Regra da OPP</td><td>mín. 2/3</td><td>máx. 1/3</td><td>mín. 1600</td></tr></tfoot></table>
+    <ul class="checks">${checks.map(([ok,t])=>`<li class="${ok?'ok':'ko'}">${ok?'Cumpre':'Não cumpre'}: ${t}</li>`).join('')}</ul>
+    <p class="dica">As regras são verificadas até 1 mês antes do fim porque o último mês pode não chegar a ser registado.</p>`;
+  $('tabelas').innerHTML=S.map((arr,i)=>`<h2>${i+1}.º semestre</h2>`+[...new Set(arr.map(g=>g.mes))].map(m=>{
+    const r=arr.filter(g=>g.mes===m),o=tot(r),[y,mm]=m.split('-');
+    return `<div class="mes"><h3>${MESES[mm-1]} ${y} <span class="mute">na plataforma: ${+mm}/${y}</span></h3>
+    <table><thead><tr><th>Semana</th><th>Presenciais</th><th>Não presenciais</th><th>Total</th></tr></thead>
+    <tbody>${r.map(g=>`<tr${g.t?'':' class="zero"'}><td><span>${g.de}</span> <span>a ${g.a}</span>${g.notas.length?'<small>'+g.notas.join(', ')+'</small>':''}${g.lim?'<small class="lim">Data-limite: '+lim+'</small>':''}</td><td>${g.p}</td><td>${g.n}</td><td>${g.t}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total do mês</td><td>${o.p}</td><td>${o.n}</td><td>${o.t}</td></tr></tfoot></table></div>`}).join('')).join('');
+}
+
+function chips(){$('lista').innerHTML=st.extra.map((r,i)=>`<button type="button" class="chip" data-i="${i}">${fmt(r.de)}${r.a!==r.de?' a '+fmt(r.a):''}, ${r.m} <span aria-hidden="true">×</span><span class="sr"> remover</span></button>`).join('')}
+
+function drawCal(){
+  const ini=parse($('ini').value),fim=parse($('fim').value);
+  if(!ini||!fim){$('cal').innerHTML='';return}
+  const m0=new Date(ini.getFullYear(),ini.getMonth(),1),mF=new Date(fim.getFullYear(),fim.getMonth(),1);
+  if(!cal.m||cal.m<m0||cal.m>mF)cal.m=m0;
+  const fer=ferMap(),aus=ausMap();
+  const mes=off=>{
+    const m=new Date(cal.m.getFullYear(),cal.m.getMonth()+off,1),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+    let h=`<div class="${off?'m2':''}"><p class="mt">${MESES[m.getMonth()]} ${m.getFullYear()}</p><div class="wk">${['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('')}</div><div class="dg">`+'<span></span>'.repeat((m.getDay()+6)%7);
+    for(let i=1;i<=n;i++){
+      const d=new Date(m.getFullYear(),m.getMonth(),i),k=iso(d),wd=d.getDay(),out=d<ini||d>fim,c=[];
+      if(out)c.push('out');if(wd===0||wd===6)c.push('we');if(fer[k])c.push('fer');if(aus[k])c.push('au');
+      if(k===cal.a)c.push('sa');if(k===cal.b)c.push('sb');if(cal.a&&cal.b&&k>cal.a&&k<cal.b)c.push('in');
+      h+=`<button type="button" data-d="${k}" class="${c.join(' ')}"${out?' disabled':''}${fer[k]||aus[k]?` title="${fer[k]||aus[k]}"`:''}>${i}</button>`;
+    }
+    return h+'</div></div>';
+  };
+  $('cal').innerHTML=mes(0)+mes(1);
+  $('prev').disabled=cal.m<=m0;$('next').disabled=cal.m>=mF;
+  const a=cal.a,b=cal.b||cal.a;
+  if(!a){$('sel').textContent='Nenhum dia selecionado.';$('add').disabled=true;return}
+  let n=0;for(let d=parse(a);d<=parse(b);d=add(d,1)){const w=d.getDay();if(w>0&&w<6&&!fer[iso(d)])n++}
+  $('sel').textContent=(a===b?fmt(a):fmt(a)+' a '+fmt(b))+' ('+n+(n===1?' dia útil)':' dias úteis)')+(cal.b?'':'. Toca noutro dia para escolher um período.');
+  $('add').disabled=false;
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify({ini:$('ini').value,sem:$('sem').value,hs:$('hs').value,pp:$('pp').value,reg:$('reg').value,carn:$('carn').checked,aus:st.extra,v:st.v}))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;
+  ['ini','sem','hs','pp','reg'].forEach(k=>{if(o[k])$(k).value=o[k]});$('carn').checked=!!o.carn;
+  if(!$('pp').value)$('pp').value='80';
+  const l=Array.isArray(o.aus)?o.aus:Array.isArray(o.extra)?o.extra.map(x=>({de:x,a:x,m:'Outra ausência'})):[];
+  st.extra=l.filter(r=>r&&parse(r.de)&&parse(r.a)&&r.de<=r.a).map(r=>({de:r.de,a:r.a,m:String(r.m||'Outra ausência').replace(/[<>&"]/g,'')}));
+  st.v=+o.v||0}catch(e){}}
+function setFim(){const d=parse($('ini').value);if(d)$('fim').value=iso(fimAuto(d))}
+const run=()=>{calc();drawCal();save()};
+
+$('ini').addEventListener('change',()=>{const d=parse($('ini').value);if(d)$('sem').value=iso(semAuto(d));setFim();const f=$('fim').value;st.extra=st.extra.filter(r=>r.a>=$('ini').value&&r.de<=f);chips();cal.m=null;cal.a=cal.b=null;run()});
+['sem','hs','pp','reg','carn'].forEach(k=>$(k).addEventListener('change',run));
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||b.disabled)return;const k=b.dataset.d;
+  if(!cal.a||cal.b)cal.a=k,cal.b=null;else if(k<cal.a)cal.b=cal.a,cal.a=k;else if(k>cal.a)cal.b=k;else cal.a=null;drawCal()});
+$('prev').addEventListener('click',()=>{cal.m=new Date(cal.m.getFullYear(),cal.m.getMonth()-1,1);drawCal()});
+$('next').addEventListener('click',()=>{cal.m=new Date(cal.m.getFullYear(),cal.m.getMonth()+1,1);drawCal()});
+$('limpa').addEventListener('click',()=>{cal.a=cal.b=null;drawCal()});
+$('add').addEventListener('click',()=>{if(!cal.a)return;st.extra.push({de:cal.a,a:cal.b||cal.a,m:$('mot').value});st.extra.sort((x,y)=>x.de<y.de?-1:1);cal.a=cal.b=null;chips();run()});
+$('lista').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.extra.splice(+b.dataset.i,1);chips();run()});
+$('nova').addEventListener('click',()=>{st.v++;run()});
+$('cmb').addEventListener('click',async()=>{const b=$('cmb');try{await navigator.clipboard.writeText('913197906');b.textContent='Copiado'}catch(e){b.textContent='913197906'}setTimeout(()=>b.textContent='Copiar número',2000)});
+$('dados').addEventListener('submit',e=>e.preventDefault());
+
+load();setFim();chips();calc();drawCal();
+}
+</script>
+</body>
+</html>
